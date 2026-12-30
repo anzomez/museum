@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anzomez.github.io/museum/sitemap.xml
+Sitemap: https://anzomez.art/sitemap.xml
