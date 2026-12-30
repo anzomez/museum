@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>anzomez | museum of failure or gallery of trying</title>
+<meta name="description" content="A 3D museum of 281 works by digital artist anzomez, 2022 to 2026. Walk past the one-of-ones, the series, the collections and the editions, most of them moving.">
+<link rel="canonical" href="https://anzomez.github.io/museum/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="touch.png">
+<meta name="theme-color" content="#e4e3e0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="anzomez">
+<meta property="og:title" content="museum of failure or gallery of trying">
+<meta property="og:description" content="281 works by anzomez, 2022 to 2026. A 3D museum you can walk through.">
+<meta property="og:url" content="https://anzomez.github.io/museum/">
+<meta property="og:image" content="https://anzomez.github.io/museum/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The entrance of the museum: the silencing of the angel who loved the moon, large in a white frame, with five works on the walls beside it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@anzomez">
+<meta name="twitter:creator" content="@anzomez">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://anzomez.github.io/museum/#anzomez", "name": "anzomez", "jobTitle": "Digital artist", "url": "https://anzomez.github.io/museum/", "image": "https://anzomez.github.io/museum/share.jpg", "sameAs": ["https://x.com/anzomez", "https://www.instagram.com/anzomez/", "https://linktr.ee/anzomez", "https://opensea.io/anzomez/created", "https://www.transient.xyz/@anzomez", "https://superrare.com/anzomez", "https://ninfa.io/user/@anzomez", "https://objkt.com/users/tz1WFNf5MfrQBejcn5uvQV1LBRnEwBcvmvmu"]}, {"@type": "WebSite", "@id": "https://anzomez.github.io/museum/#site", "name": "museum of failure or gallery of trying", "url": "https://anzomez.github.io/museum/", "about": {"@id": "https://anzomez.github.io/museum/#anzomez"}, "publisher": {"@id": "https://anzomez.github.io/museum/#anzomez"}}]}</script>
+<style>
+/* VOICE: a museum in daylight: few words, the artist's own, in lowercase
+   IDEA: nothing moves except the art. every wall is seen straight on, from the same place; one wall fades into the next.
+   what you point at answers in place: pixels, a line, an arrow. they are small, and gone when you are
+   PICTURE: the rooms themselves (museum.js), drawn behind everything here
+   COLOUR and TYPE: pale walls, white frames, one red, for the sold dot and for whatever the pointer touches; Cormorant Garamond for names, JetBrains Mono for facts
+   LAYOUT: name top left, four words top right, one line on the floor to go on. one collection, one wall, always a full rectangle with the wall text at its top left.
+           the first room is what anz has for sale, and the angel fills the far wall of it */
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-garamond-latin-wght-italic.woff2) format("woff2");font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+:root{--wall:#e8e6e3;--paper:#f3f2ef;--ink:#24211e;--mute:#5f5a54;--line:rgba(36,33,30,.18);--white:#fdfcfa;--red:#c8281c;--pad:clamp(18px,2.8vw,44px);--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--shade:0 1px 2px rgba(40,34,30,.26),0 10px 26px rgba(40,34,30,.20)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--wall);color:var(--ink);font:13px/1.65 var(--mono);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.04}
+ul{list-style:none}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
+[hidden]{display:none!important}
+.nb{white-space:nowrap}
+.cap{text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:9px;vertical-align:.06em}
+.ring{background:none;box-shadow:inset 0 0 0 1.6px var(--red)}
+
+#room,#shot{position:fixed;inset:0;width:100%;height:100%;display:block}
+#room{opacity:0;transition:opacity 1s}
+.lit #room{opacity:1}
+#shot{pointer-events:none;opacity:1}
+#shot.off{opacity:0;transition:opacity .7s ease}
+#wait{position:fixed;left:var(--pad);bottom:28px}
+.lit #wait{display:none}
+
+/* always there */
+#bar{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad);pointer-events:none}
+#bar>*{pointer-events:auto}
+#name{font:500 19px/1.2 var(--serif);letter-spacing:.3em;min-height:44px;white-space:nowrap}
+/* the name in two halves: the second takes the place of the first under the pointer (turn) */
+.turn{position:relative;display:inline-block;white-space:nowrap}
+.turn>span{display:block}.turn>span+span,.turn.on>span,.turn.mid>span{visibility:hidden}.turn>span+span{position:absolute;left:0;top:0}
+.turn.on:not(.mid)>span+span{visibility:visible}
+#name .turn{display:inline-grid}#name .turn>span{grid-area:1/1}#name .turn>span+span{position:relative} /* as wide as the longer half, so its outline fits both */
+.hall h1::before{content:"";position:absolute;inset:-16px -34px -10px} /* it already turns when the pointer comes near */
+.turn canvas{position:absolute;display:none;max-width:none;pointer-events:none}.turn.mid canvas{display:block}
+#bar nav{display:flex;gap:clamp(14px,2.2vw,34px)}
+#bar nav button{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
+#pause{gap:9px}
+#pause svg{flex:none;fill:currentColor;overflow:visible}
+#pause path{transition:transform .28s,opacity .2s;transform-origin:6px 6px}
+#pause .ib,#pause.held .ia{opacity:0;transform:scale(.3)}
+#pause.held .ib{opacity:1;transform:none}
+#pause .sw{display:inline-grid;overflow:hidden;line-height:1.4;text-align:left}
+#pause .sw>*{grid-area:1/1;font-weight:inherit;transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .2s,color .2s}
+#pause .sw b+b,#pause.held .sw b{transform:translateY(-110%)}
+#pause .sw b+b{transform:translateY(110%)}
+#pause.held .sw b+b{transform:none}
+.eq{display:flex;align-items:center;gap:3px;color:var(--red)}
+.eq u{width:2px;height:12px;background:currentColor;transform:scaleY(.25);animation:eq .62s ease-in-out infinite alternate paused}
+.eq u:nth-child(2n){animation-duration:.47s;animation-delay:-.3s}.eq u:nth-child(3n){animation-duration:.81s;animation-delay:-.5s}
+.fresh .eq u,#snd[aria-pressed=true] .eq u{animation-play-state:running}#snd[aria-pressed=false] .eq{color:var(--mute)}
+#pause .eq{opacity:0}#pause.fresh .eq{opacity:1}#pause.fresh .sw b{opacity:0}
+@keyframes eq{to{transform:scaleY(1)}}
+#bar nav #shut{display:none}
+.open #bar nav button:not(#shut):not(#pause){display:none}
+.open.still0 #bar #pause{display:none}
+.open #bar nav #shut{display:inline-flex}
+#plate{position:fixed;z-index:20;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;width:min(620px,calc(100vw - 24px));transition:opacity .4s}
+#plate button{min-height:56px;text-align:center}
+#plate .ar{font-size:20px;line-height:1}
+#here{position:relative;overflow:hidden;padding-bottom:9px}
+#here::after{content:"";position:absolute;left:50%;bottom:4px;width:96px;height:3px;margin-left:-48px;background:linear-gradient(var(--ink),var(--ink)) var(--x,0) 0/var(--w,96px) 3px no-repeat,linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat;transition:background-position .4s cubic-bezier(.3,.7,.2,1)}
+#here.one::after{display:none}
+#here b,#here span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#here b{font:500 21px/1.2 var(--serif)}
+#here span{font-size:12px;line-height:1.5;color:var(--mute)}
+.inhall:not(.open) #plate{opacity:0;visibility:hidden}
+.door:not(.open) #name{opacity:0;pointer-events:none}
+
+/* what stands on the wall in front of you */
+.sta{position:fixed;inset:0;z-index:5;pointer-events:none;animation:in .8s ease both}
+.sta.gone{animation:out .4s ease both}
+@keyframes in{from{opacity:0}}
+@keyframes out{to{opacity:0}}
+.open .sta{opacity:0;visibility:hidden}
+.sta>*{pointer-events:auto}
+.wk{position:absolute;display:block}
+.wk:focus-visible{outline-offset:calc(var(--o,5px) + 2px)}
+.txt{position:absolute;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;padding-right:14px}
+.txt h2{font-size:var(--f,40px);line-height:1;letter-spacing:-.01em;max-width:100%;text-wrap:balance}
+.txt p{margin-top:.75em;color:var(--mute);font-size:12.5px;line-height:1.6}
+.txt h2+p{margin-top:13px}
+.txt p+p{margin-top:.1em}
+.txt ul{margin-top:18px}
+.txt li button{font:500 19px/1.25 var(--serif);padding:5px 0;text-align:left}
+.txt .go{margin-top:16px;flex:none}
+.txt p.say{margin-top:.75em}
+/* a line over the works, where they fill every place of the wall */
+.txt.band{flex-direction:row;align-items:flex-end;gap:clamp(22px,2.6vw,40px);padding:0 0 9px}
+.band h2{flex:none;margin-bottom:-5px;max-width:none;white-space:nowrap}.band div{flex:none;margin-right:auto;white-space:nowrap}.band .go{flex:none}.band p,.band p+p,.band p.say{margin:0;line-height:1.5}.band p>span{margin-right:20px}.txt.band .go{margin:0}.band .lnk{min-height:0}
+.txt.sm p,.txt.sm p+p,.txt.sm p.say{margin-top:0;font-size:12px;line-height:1.45}.txt.sm h2+p{margin-top:6px}.txt.band.sm p,.txt.band.sm p+p{letter-spacing:-.03em}.txt.sm .go{min-height:32px;margin-top:8px;padding:0 12px;font-size:12px}
+.hall{display:grid;align-content:end;grid-template-columns:minmax(0,1fr) minmax(270px,400px);align-items:end;gap:0 clamp(28px,6vw,110px);padding:0 var(--pad) clamp(20px,4vh,42px)}
+.hall h1{position:relative;justify-self:start;width:max-content;max-width:100%;font-size:clamp(40px,min(7.2vw,17vh),132px);font-weight:300;line-height:.92;letter-spacing:-.022em}
+.hall p{margin-top:16px;max-width:46ch;color:#4a4640}
+.line .u{font-style:normal}
+.line{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;min-height:44px;padding:7px 0;border-top:1px solid var(--line);text-decoration:none}
+.line b{font:500 20px/1.2 var(--serif)}
+.line>span{color:var(--mute);font-size:12px;white-space:nowrap}
+#plan .line>span>span{display:inline-block;margin-left:16px}#plan .q{min-width:calc(17px + 8ch)}#plan .c{min-width:8ch;text-align:right}
+.line[aria-current]{border-top-color:var(--ink)}
+.line .go{min-height:32px;padding:0 14px;color:var(--white)}
+
+/* the wall of a year */
+.yr{position:absolute;container-type:size}.yg{height:100%;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:0 clamp(28px,6cqw,104px);align-content:center}
+.yr section{display:flex;flex-direction:column;height:min(100cqh,600px)}
+.yr h2{font-size:clamp(24px,min(3.1cqw,8cqh),44px);line-height:1;letter-spacing:-.01em}
+.yr .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:min(3cqh,18px);color:var(--mute);line-height:1.5}
+.yr .sum b{font:300 clamp(44px,min(8cqw,18cqh),116px)/.95 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums;color:var(--ink)}
+.yr .sum span{max-width:30ch}.yr .sum .nb{max-width:none}
+.bars{position:relative;flex:1;min-height:60px;margin-top:max(34px,5cqh);font-size:11.5px;line-height:1;color:var(--mute)}
+.bars>div{position:absolute;inset:0 0 22px}.bars>div i{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-style:normal}.bars>div i:first-child{border-color:var(--ink)}
+.bars>div span{position:absolute;left:0;bottom:4px}.bars>div i:first-child span{display:none}
+.bars ol{position:absolute;inset:0 0 0 52px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.bars li{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default}
+.bars li>i{position:absolute;bottom:22px;height:calc((100% - 22px)*var(--h));width:min(24px,62%);min-height:2px;background:var(--ink);border-radius:4px 4px 0 0;transition:background .15s}
+.bars li>span{height:22px;padding-top:9px}.bars li b{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);font:500 12.5px/1 var(--mono);color:var(--ink)}
+.bars li:hover>i,.bars li:focus-visible>i{background:var(--red)}.bars li:focus-visible{outline-offset:0}
+.who{margin:min(3cqh,18px) 0 0;padding:0;list-style:none}
+.who li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline;padding:min(2cqh,13px) 0;border-top:1px solid var(--line)}.who li:last-child{border-bottom:1px solid var(--line)}
+.who b{font:500 clamp(20px,min(2.2cqw,5cqh),28px)/1.15 var(--serif);overflow-wrap:anywhere}.who strong{grid-row:1/3;grid-column:2;align-self:center;font:500 clamp(20px,min(2.2cqw,5cqh),28px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.who span{color:var(--mute);font-size:12px;line-height:1.5}.who span i{font-style:normal}
+.yr .note{margin-top:auto;padding-top:14px;color:var(--mute);font-size:11.5px;line-height:1.55;max-width:56ch}
+@container (max-height:430px){.who li{grid-template-columns:minmax(0,1fr) auto minmax(64px,auto);padding:min(1.7cqh,8px) 0}.who strong{grid-row:auto;grid-column:3;text-align:right}.who span i,.yr .note{display:none}.bars{margin-top:26px}}
+@container (max-width:700px){.yg{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(14px,3.4cqh,34px);align-content:stretch}.yr section{height:auto}.yr h2{font-size:clamp(22px,4.4cqh,30px)}.yr .sum{margin-top:6px;gap:2px 14px;font-size:11.5px;letter-spacing:-.04em}.yr .sum span{max-width:none}.yr .sum b{font-size:clamp(40px,min(15cqw,11cqh),84px)}.bars{margin-top:28px;font-size:10.5px}.bars ol{left:40px}.who{margin-top:10px}.who li{grid-template-columns:minmax(0,1fr) auto minmax(58px,auto);padding:min(1.1cqh,8px) 0}.who b,.who strong{font-size:20px}.who strong{grid-row:auto;grid-column:3;text-align:right}.who span i{display:none}.yr .note{margin-top:0;padding-top:10px;font-size:11px;letter-spacing:-.02em}}
+@container (max-width:700px) and (max-height:560px){.yr .note{display:none}.bars{margin-top:24px}.bars>div i:not(:last-child) span{display:none}}
+#tip{position:fixed;z-index:6;left:0;top:0;pointer-events:none;background:var(--white);box-shadow:var(--shade);padding:7px 13px 8px;font-size:12px;line-height:1.45;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .2s}
+#tip.on{opacity:1}
+#tip b{display:block;font:500 18px/1.2 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+
+/* an opened work, alone on the wall */
+#work{position:fixed;inset:0;z-index:10;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
+.open #work{opacity:1;visibility:visible}
+#fr{position:absolute;background:var(--white);box-shadow:var(--shade)}
+#fr::before{content:"";position:absolute;inset:calc(var(--b)*.44);box-shadow:inset 1px 2px 4px rgba(40,34,30,.20),inset 0 0 0 1px rgba(40,34,30,.05)}
+#pic{position:absolute;inset:var(--b);overflow:hidden}
+#pic>*{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+#pic [controls]{background:#000}
+#say{position:absolute;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#say:focus-visible{outline:0}
+#say>div{margin:auto 0}
+#say.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+#say .cap{color:var(--mute)}
+#say h2{font-size:clamp(34px,3.1vw,52px);letter-spacing:-.01em;margin-top:12px;text-wrap:balance;overflow-wrap:anywhere}
+#say .with{font:italic 500 20px/1.3 var(--serif);margin-top:10px}
+#say dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 22px;margin-top:22px;padding:14px 0;border:solid var(--line);border-width:1px 0}
+#say dt{color:var(--mute)}
+#say dd{overflow-wrap:anywhere}
+#say strong{font-weight:600;color:var(--ink)}#ccost{display:none;margin-top:12px;color:var(--mute)}.tall #ccost:not(:empty){display:block}.tall #cfacts .pr{display:none} /* prices */
+#say .buy{display:flex;flex-direction:column}#say .buy .act{order:1}#say .buy .words{order:2;margin-top:24px} /* the price and where to collect it come before a long text */
+#say .words{white-space:pre-line;font:500 19px/1.42 var(--serif);margin-top:20px;overflow-wrap:anywhere}
+#say .act{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:20px}
+.lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}
+.go{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--white);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:13px/1 var(--mono);white-space:nowrap;transition:transform .12s}
+.go canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.go:active,.line:active .go{transform:translateY(2px)}
+
+/* what answers the pointer, each after what it does: the name turns into its other half (turn), words roll, arrows go, lines draw themselves, dark buttons fill with pixels (fill), the search opens */
+#px{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none} /* over the walls and the art on them, under every word, button and opened work */
+.over #px{z-index:60;mix-blend-mode:multiply} /* on a sheet it lies on the paper like ink, and words stay readable */
+.roll{display:inline-flex;overflow:hidden;white-space:pre;line-height:1.4}
+.roll i{display:block;position:relative;font-style:normal;transition:transform .32s cubic-bezier(.3,.7,.2,1) calc(var(--i)*18ms)}
+.roll i::after{content:attr(data-c);position:absolute;left:0;top:100%;color:var(--red)}
+.sl{display:inline-grid;overflow:hidden;font:15px/1.2 var(--mono)}
+.sl i{grid-area:1/1;font-style:normal;transition:transform .34s cubic-bezier(.3,.7,.2,1)}
+.sl i+i{color:var(--red);transform:translateX(-140%)}
+.sl.l i+i{transform:translateX(140%)}
+.go .sl i+i{color:inherit}
+#plate .sl{font-size:20px;padding:0 4px}
+.lnk>span:first-child,.txt li button>span,.chips button>span{padding-bottom:3px;background:linear-gradient(var(--red) 0 0) 0 100%/0 1px no-repeat,linear-gradient(var(--line) 0 0) 0 100%/100% 1px no-repeat;transition:background-size .36s cubic-bezier(.3,.7,.2,1)}
+.txt li button>span,.chips button>span{background-image:linear-gradient(var(--red) 0 0),linear-gradient(transparent 0 0)}
+.chips button[aria-pressed=true]>span{background-image:linear-gradient(var(--red) 0 0),linear-gradient(var(--ink) 0 0)}
+.line::before{content:"";position:absolute;left:0;top:-1px;width:100%;height:1px;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
+.line.hot::before,.line:focus-visible::before{transform:none}
+.wk::before,.wk::after,.pic i::before,.pic i::after{content:"";position:absolute;inset:calc(var(--o,5px)*-1);pointer-events:none;background:linear-gradient(var(--red) 0 0) no-repeat,linear-gradient(var(--red) 0 0) no-repeat;transition:background-size .15s linear,inset .12s}
+.wk::before,.pic i::before{background-position:100% 0,0 100%;background-size:1.5px 0,1.5px 0;transition-delay:.13s,0s}
+.wk::after,.pic i::after{background-position:100% 100%,0 0;background-size:0 1.5px,0 1.5px}
+.wk:active::before,.wk:active::after,.pic:active i::before,.pic:active i::after,.wk:focus-visible::before,.wk:focus-visible::after{background-size:1.5px 100%,1.5px 100%}
+.wk:active::after,.pic:active i::after,.wk:focus-visible::after{background-size:100% 1.5px,100% 1.5px}
+.wk:active::before,.wk:active::after,.pic:active i::before,.pic:active i::after{inset:-2px}
+@media(hover:hover){
+ :is(button,a):hover .roll i{transform:translateY(-100%)}
+ :is(button,a):hover .sl i{transform:translateX(140%)}:is(button,a):hover .sl.l i{transform:translateX(-140%)}:is(button,a):hover .sl i+i{transform:none}
+ .lnk:hover>span:first-child,.txt li button:hover>span,.chips button:hover>span{background-size:100% 1px,100% 1px}
+ .line:hover::before{transform:none}
+ #pause:hover .sw b{color:var(--red)}#pause:hover svg{fill:var(--red)}
+ .wk:hover::before,.pic:hover i::before{background-size:1.5px 100%,1.5px 100%;transition-delay:0s}
+ .wk:hover::after,.pic:hover i::after{background-size:100% 1.5px,100% 1.5px;transition-delay:.13s,0s}
+}
+
+/* sheets: map, catalogue, about */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--paper);overflow-y:auto;overscroll-behavior:contain;padding:0 var(--pad) 72px;animation:in .3s ease both}
+.sheet>header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:12px 0;background:var(--paper)}
+.sheet>header h2{font-size:clamp(34px,3.6vw,46px);margin-right:auto;font-weight:300}
+.sheet [data-close]{min-height:44px}
+.sheet .wrap{max-width:1500px;margin:0 auto}
+#plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:30px clamp(28px,5vw,84px);align-items:start;padding-top:12px}
+#plan svg{width:100%;height:auto;max-height:calc(100vh - 116px);display:block;position:sticky;top:92px;overflow:visible}
+#plan .seg{stroke:#a39d95;stroke-width:.8;cursor:pointer;transition:stroke .15s}
+#plan .seg.hot,#plan .seg:hover{stroke:var(--red)}
+#plan .seg.at{stroke:var(--ink)}
+#plan text{font:500 2.1px var(--serif);fill:var(--ink)}
+#plan h3{font-size:30px;margin-bottom:10px}
+#plan section+section{margin-top:34px}
+.find{flex:0 1 236px;display:flex;align-items:center;gap:10px;background:linear-gradient(var(--red) 0 0) 0 calc(100% - 8px)/0 1.5px no-repeat,linear-gradient(var(--ink) 0 0) 0 calc(100% - 8px)/100% 1px no-repeat;transition:flex-basis .42s cubic-bezier(.3,.7,.2,1),background-size .42s cubic-bezier(.3,.7,.2,1)}
+.find:focus-within{flex-basis:380px;background-size:100% 1.5px,100% 1px}
+.find svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;transition:stroke .2s}.find:focus-within svg{stroke:var(--red)}
+#find{flex:1;min-height:44px;padding:0;border:0;background:none;border-radius:0;outline:0}
+#find::placeholder{color:var(--mute);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:0 22px}
+.chips button{flex:none;min-height:44px;color:var(--mute);white-space:nowrap}
+.chips button[aria-pressed=true]{color:var(--ink)}
+.set{padding:38px 0 0}
+.set>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px}
+.set h3{font-size:34px;overflow-wrap:anywhere}
+.soft{color:var(--mute);font-size:12.5px}
+.set .lnk{margin-left:auto}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--min,150px),1fr));gap:30px 24px;padding-top:18px}
+.pic{display:flex;flex-direction:column;font-size:12px;line-height:1.55;color:var(--mute)}
+.pic i{display:block;position:relative;width:100%;aspect-ratio:var(--r);background:var(--white);box-shadow:var(--shade)}
+.pic canvas{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:contain}
+.pic b{display:block;margin:13px 0 2px;font:500 18px/1.15 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.none{padding:48px 0}
+#words{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px clamp(32px,7vw,120px);padding-top:12px}
+#words h3{font-size:34px;margin-bottom:14px}
+#words p{max-width:60ch;font:500 20px/1.45 var(--serif)}
+#words p+p{margin-top:13px}
+#words p.sig{font-style:italic;font-size:24px;margin-top:20px}
+#words section+section{margin-top:48px}
+#flat{display:none;padding:14px 0;color:var(--mute)}
+.noroom #flat{display:block}
+.noroom #flatback,.noroom #bar,.noroom #plate,.noroom .sta,.noroom #wait{display:none}
+.noroom #work{background:var(--wall);z-index:40}
+.noroom.open #bar,.noroom.open #plate{display:flex;z-index:41}
+.noroom.open #plate{display:grid}
+
+@media(max-height:520px) and (min-width:621px){.hall h1{font-size:5.6vw;white-space:nowrap}.hall p{margin-top:8px}.line{min-height:30px;padding:1px 0}.line .go{min-height:26px}#here b{font-size:18px}}
+@media(min-width:1001px) and (min-height:761px){.hall .line{min-height:39px;padding:4px 0}.hall .line .go{min-height:30px}}
+@media(min-width:1001px) and (min-height:521px) and (max-height:760px){.line{min-height:36px;padding:3px 0}.line .go{min-height:28px}}
+@media(max-width:1000px) and (min-height:521px){.hall{grid-template-columns:minmax(0,1fr);gap:20px}.hall h1{font-size:min(11vw,10vh)}}
+@media(max-width:1000px){#plan,#words{grid-template-columns:minmax(0,1fr)}#plan svg{position:static;max-height:none}}
+@media(max-width:820px){
+ .sheet>header{position:static}.sheet>header [data-close]{position:fixed;top:12px;right:var(--pad);z-index:3;background:var(--paper);padding:0 0 0 14px}
+ #name{letter-spacing:.2em;font-size:17px}
+}
+@media(max-width:620px){
+ .pics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #name{letter-spacing:0;font-size:15.5px;line-height:1.08}#name .turn{display:inline-block}#name .turn>span+span{position:static;visibility:visible}#bar{padding:6px var(--pad);gap:8px}#bar nav{gap:14px}.cap{letter-spacing:.02em}#pause .sw{display:none}#bar #pause{min-width:30px;justify-content:flex-end}
+ .txt{padding-right:0}.txt p{font-size:12px;letter-spacing:-.03em}.txt.slim p,.txt.slim p+p{font-size:11.5px;letter-spacing:-.05em}.wrap .nb{white-space:normal}.txt .go{padding:0 13px;gap:8px;font-size:12px}
+ #here b{white-space:normal;text-wrap:balance;font-size:20px;line-height:1.08}
+ .line .u{display:none}
+ .hall{grid-template-columns:minmax(0,1fr);gap:18px}.hall h1{font-size:min(13vw,11vh)}.hall p{margin-top:10px}
+ #catalogue>header h2{flex:1 0 100%}.find,.find:focus-within{flex:1 0 100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);width:100vw;max-width:none;scrollbar-width:none}
+ .set .lnk{margin-left:0;width:100%}.pics{gap:26px 18px}
+}
+/* narrow or upright: the opened work and its words become one page to scroll */
+.tall #work{overflow-y:auto;background:var(--wall);padding-bottom:92px}
+.tall #fr,.tall #say{position:relative}
+.tall #say{overflow:visible;padding:0 var(--pad)}
+.tall #say>div{display:flex;flex-direction:column}.tall #say .buy .act{order:1;margin-top:16px}.tall #say .buy dl{order:2}.tall #say .buy .words{order:3} /* where to collect it comes first */
+.tall.open #plate{background:var(--wall);box-shadow:0 -16px 16px var(--wall);bottom:0;width:100vw;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tall.open #bar{background:var(--wall)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}.go:hover,.line:hover .go{background:var(--red)}}
+</style>
+</head>
+<body>
+<noscript><style>#bar,#plate,#wait{display:none!important}</style><p style="font:22px/1.5 Georgia,serif;padding:12vh 8vw;max-width:34em">museum of failure or gallery of trying: 281 works by anzomez. The rooms need JavaScript, which this browser has switched off. The works are also at <a href="https://linktr.ee/anzomez">linktr.ee/anzomez</a>.</p></noscript>
+<canvas id="room" aria-hidden="true"></canvas><canvas id="shot" class="off" aria-hidden="true"></canvas>
+<p id="wait">opening the doors</p>
+
+<header id="bar"><button id="name" type="button" aria-label="museum of failure or gallery of trying, back to the entrance"><span class="turn" aria-hidden="true"><span>museum of failure</span><span>or gallery of trying</span></span></button>
+<nav aria-label="Museum"><button class="cap" type="button" data-sheet="map">map</button><button class="cap" type="button" data-sheet="catalogue">catalogue</button><button class="cap" type="button" data-sheet="about">about</button><button class="cap" type="button" id="pause"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="ia" d="M2 1H4.5V11H2ZM7.5 1H10V11H7.5Z"/><path class="ib" d="M2 .5L11 6L2 11.5Z"/></svg><span class="sw" aria-hidden="true"><b>pause</b><b>play</b><span class="eq"><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></span></button><button class="cap" type="button" id="shut">close ✕</button></nav></header>
+<main id="hang"></main><div id="tip" aria-hidden="true"></div>
+<div id="plate" role="group" aria-label="From wall to wall"><button class="ar" id="prev" type="button" aria-label="Previous wall"><span class="sl l" aria-hidden="true"><i>←</i><i>←</i></span></button><button id="here" type="button"><b></b><span></span></button><button class="ar" id="next" type="button" aria-label="Next wall"><span class="sl" aria-hidden="true"><i>→</i><i>→</i></span></button></div>
+
+<section id="work" role="dialog" aria-labelledby="ti"><div id="fr"><div id="pic"></div></div><div id="say" tabindex="-1"><div>
+<p class="cap" id="cset"></p><h2 id="ti"></h2><p class="with" id="cwith"></p><p id="ccost"></p><dl id="cfacts"></dl><p class="words" id="cwords"></p><div class="act" id="cact"></div></div></div></section>
+
+<section class="sheet" id="map" role="dialog" aria-modal="true" aria-label="Map" hidden><header><h2>map</h2><button class="cap" type="button" data-close>close ✕</button></header><div class="wrap" id="plan"></div></section>
+<section class="sheet" id="catalogue" role="dialog" aria-modal="true" aria-label="Catalogue" hidden><header><h2>catalogue</h2><label class="find"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M9.6 9.6L14 14"/></svg><input id="find" type="search" placeholder="find a title or a holder" aria-label="Find a title, a collection or a holder"></label><div class="chips" id="chips" role="group" aria-label="Show"></div><button class="cap" type="button" data-close id="flatback">close ✕</button></header><div class="wrap"><p id="flat">The rooms need 3D graphics that this browser has switched off. Every work is here instead.</p><div id="sets"></div></div></section>
+<section class="sheet" id="about" role="dialog" aria-modal="true" aria-label="About" hidden><header><h2>about</h2><button class="cap" type="button" data-close>close ✕</button></header><div class="wrap" id="words"></div></section>
+
+<canvas id="px" aria-hidden="true"></canvas>
+
+<script src="lib/three.min.js"></script>
+<script src="museum.js"></script>
+<script>
+{
+const M=window.museum,$=id=>document.getElementById(id),B=document.body;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'';
+const many=(n,one,more)=>n.toLocaleString('en')+' '+(n===1?one:more||one+'s');
+const nb=t=>`<span class="nb">${t}</span>`,kind=w=>w.k||(w.ed?(w.n===1?'edition of '+w.list[0].s.toLocaleString('en'):many(w.n,'edition')):w.n===1?'one-of-one':many(w.n,'one-of-one'));
+const LINKS=[['X','@anzomez','https://x.com/anzomez'],['Instagram','@anzomez','https://www.instagram.com/anzomez/'],['Linktree','linktr.ee/anzomez','https://linktr.ee/anzomez'],['OpenSea','opensea.io/anzomez','https://opensea.io/anzomez/created'],['Transient Labs','transient.xyz/@anzomez','https://www.transient.xyz/@anzomez'],['SuperRare','superrare.com/anzomez','https://superrare.com/anzomez'],['Ninfa','ninfa.io/@anzomez','https://ninfa.io/user/@anzomez'],['OBJKT','objkt.com, on Tezos','https://objkt.com/users/tz1WFNf5MfrQBejcn5uvQV1LBRnEwBcvmvmu']];
+const ELSE=[['is that a supra?','one-of-one on Bitcoin','https://gamma.io/inscription/c9a69fdf9c887972d4e1106920002e83c7416e70a85d472aaef6eff00a101464i0'],['I Wish You The Best','with Cris War, on Manifold','https://gallery.manifold.xyz/0xbe60e882d3cc78c541607fd423d8c21456ff8731/1'],['A Trying People','555 pieces, on OpenSea','https://opensea.io/collection/a-trying-people-by-anzomez']];
+const STATEMENT=['i’m an Indonesian digital artist exploring memory, longing, and the emotions we carry through digital compositions. my practice combines collage, layered textures, gradients, broken scenes, and glitch-based processes to create fragmented visual narratives that exist somewhere between dreams and reality.','most of my work begins with personal experiences, but i’m less interested in documenting my own story than creating images that allow others to see themselves within them. i see glitch not as an error, but as a visual language for fragmented memories, emotional distortion, and the quiet tension between holding on and letting go.','recently, i’ve also been exploring short filmmaking, experimenting with broken scenes, digital textures, and cinematic storytelling to expand the emotional world behind my images, whether through still or moving visuals. i’m drawn to creating immersive atmospheres that feel intimate, nostalgic, and quietly unsettling.','every piece i make is an attempt to preserve a feeling before it disappears, inviting viewers to revisit memories, confront emotions that resist words, and find comfort in the spaces between absence and connection.'];
+const IN=M.order[0],open1=w=>!w.o&&!w.s&&!w.nm&&!!(w.f||w.buy),LINE={S:'three series, one wall each.',T:'none of these is sold out yet.',E:'made to be held by many.',Z:'everything else. most of it is sold.'};
+
+/* ---------- what stands on the wall in front of you ---------- */
+const TO='<span class="sl" aria-hidden="true"><i>→</i><i>→</i></span>';
+const roomsList=now=>M.order.filter(R=>R!==M.order[M.order.length-1]||R===now).map(R=>{const l=M.works.filter(w=>w.room===R),nm=l.filter(w=>w.nm).length,on=R===now,yr=(M.walls.find(w=>w.room===R)||{}).year;return `<li><button class="line" type="button" data-room="${R}"${on?' aria-current="true"':''}><b>${M.ROOM[R]}</b><span${on?' class="go"':''}>${on?'<span>start</span>':yr?yr.n+'<i class="u"> works sold</i>':l.length+`<i class="u"> ${R==='E'?'edition':'one-of-one'}${l.length>1?'s':''}</i>`+(nm?`, ${nm} to mint`:'')} ${TO}</span></button></li>`}).join('');
+function stand(s){
+  tip(null);
+  const old=$('hang').querySelectorAll('.sta:not(.gone)');old.forEach(e=>{e.classList.add('gone');e.inert=true;setTimeout(()=>e.remove(),420)});
+  const d=document.createElement('div');d.className='sta '+(s.hall?'hall':'wall');B.classList.toggle('inhall',!!s.hall);B.classList.toggle('door',s.hall===IN);
+  if(s.hall){
+    const all=M.works,ys=all.map(w=>w.d.slice(0,4)).filter(Boolean).sort();
+    d.innerHTML=s.hall===IN?`<div><h1 aria-label="${M.NAME.join(' ')}"><span class="turn" aria-hidden="true"><span>${M.NAME[0]}</span><span>${M.NAME[1]}</span></span></h1><p>${all.length} works by anzomez, ${ys[0]} to ${ys[ys.length-1]}. ${nb('some flash quickly:')} ${nb('pause holds them still.')}</p></div><ul>${roomsList(IN)}</ul>`:`<div><h1>${M.ROOM[s.hall]}</h1><p>${LINE[s.hall]}</p></div><ul>${roomsList(s.hall)}</ul>`;
+    $('hang').append(d);const n=d.querySelector('.turn');if(n)turn(n,n.parentNode);return;
+  }
+  document.documentElement.style.cursor='';d.style.setProperty('--o',Math.max(2.5,Math.min(5,s.page.g*M.view.s*.34)).toFixed(1)+'px');
+  const p=s.page,w=p.wall,b=(u,v,ww,h)=>{const r=M.box(u,v,ww,h);return `left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px`};
+  let h='';
+  if(p.text){
+    const t=p.text,few=w.n<4&&M.view.wide&&!t.band&&!w.list[0].film,dot=(n,k,x)=>`<i class="dot${k}"></i>${x}`,facts=[w.k?esc(w.k).replace(/^(\S+) (.+)$/,(m,x,y)=>nb(x)+' '+nb(y)):w.t?nb(kind(w)):nb(kind(w)+(w.years?',':''))+(w.years?' '+nb(w.years):'')];
+    if(w.sold&&!w.ed)facts.push(dot(w.sold,'',w.sold===w.n?(w.n===1?'sold':'all sold'):w.sold+' sold'));
+    if(w.nm)facts.push(dot(w.nm,' ring',w.nm+' not minted yet'));
+    const vol=w.vol?nb('total volume')+' '+nb(w.vol[0])+' '+nb('on '+w.vol[1]):'';if(vol&&!t.band)facts.push(vol);
+    if(w.list[0].film)facts.push(`<button class="lnk" type="button" data-work="${w.list[0].slug}"><span>play the film, with sound</span></button>`);
+    const say=w.say?`<p class="say">${esc(w.say)}</p>`:'';
+    h+=`<div class="txt${t.band?' band':''}" style="${b(t.u+t.w/2,t.v-t.h/2,t.w,t.h)}"><h2>${esc(w.head)}</h2>${t.band?`<div><p>${facts.map(x=>`<span>${x}</span>`).join('')}</p>${vol?`<p>${vol}</p>`:''}${say}</div>`:facts.map(x=>`<p>${x}</p>`).join('')+say}${few?`<ul>${w.list.map(x=>`<li><button type="button" data-work="${x.slug}">${x.o&&w.n>1?'<i class="dot"></i>':''}<span>${esc(x.t)}</span></button></li>`).join('')}</ul>`:''}${w.go?go(w.go):''}</div>`}
+  h+=p.items.map(i=>`<button class="wk" type="button" data-work="${i.w.slug}" data-n="${i.w.n}" style="${b(i.u,i.v,i.fw,i.fh)}" aria-label="${esc(i.w.t)}${i.w.o?', sold':i.w.nm?', not minted yet':''}"></button>`).join('');
+  if(w.year)h+=yearWall(w,b(0,M.view.v0+1.4,p.w,p.h));
+  d.innerHTML=h;$('hang').append(d);const t=d.querySelector('.txt');if(t)fit(t);plate();
+}
+/* the wall of a year: what was sold month by month, and the five who collected most */
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'],usd=n=>'$'+n.toLocaleString('en');
+function yearWall(w,box){
+  const y=w.year,most=Math.max(...y.m.map(m=>m[2])),many_=Math.max(...y.who.map(p=>p[1])),at=n=>(n/most*100).toFixed(2)+'%';
+  return `<div class="yr" style="${box}"><div class="yg"><section><h2>${esc(w.t)}</h2><p class="sum"><b>${usd(y.usd)}</b><span>in sales: ${nb(y.n+' works')} ${nb('to '+y.of+' collectors,')} ${nb(y.eth+' ETH')}</span></p>`
+    +`<div class="bars"><div aria-hidden="true">${Array.from({length:Math.floor(most/1000)+1},(_,i)=>`<i style="bottom:${at(i*1000)}"><span>${usd(i*1000)}</span></i>`).join('')}</div><ol aria-label="Sales by month">${y.m.map((m,i)=>`<li tabindex="0" data-m="${i}" aria-label="${MONTHS[i]}: ${usd(m[2])}, ${many(m[0],'work')}, ${m[1]} ETH"><i style="--h:${(m[2]/most).toFixed(4)}">${m[2]===most?`<b>${usd(m[2])}</b>`:''}</i><span aria-hidden="true">${MONTHS[i].slice(0,3)}</span></li>`).join('')}</ol></div></section>`
+    +`<section><h2>collectors of the year</h2><ol class="who">${y.who.map(p=>`<li><b>${esc(p[0])}</b><span>${many(p[1],'work')}<i>${p[1]===many_?', the most':''}, ${p[2]} ETH</i></span><strong>${usd(p[3])}</strong></li>`).join('')}</ol><p class="note">first sales on Transient, SuperRare, Manifold and Networked and the mint of A Trying People, in the dollars of the day, before platform fees.</p></section></div></div>`;
+}
+const month=e=>{const li=e.target.closest&&e.target.closest('.bars li'),t=$('tip');if(!li){if(!B.classList.contains('inhall'))t.classList.remove('on');return}const m=M.stops[M.at].page.wall.year.m[li.dataset.m],r=li.querySelector('i').getBoundingClientRect();t.innerHTML=`<b>${usd(m[2])}</b>${MONTHS[li.dataset.m]}, ${many(m[0],'work')}, ${m[1]} ETH`;t.style.transform=`translate(${Math.max(8,Math.min(r.left+r.width/2-t.offsetWidth/2,innerWidth-t.offsetWidth-8))}px,${Math.max(8,r.top-t.offsetHeight-(li.querySelector('b')?30:10))}px)`;t.classList.add('on')};
+for(const k of ['pointerover','focusin','click'])$('hang').addEventListener(k,month);for(const k of ['pointerleave','focusout'])$('hang').addEventListener(k,()=>{if(!B.classList.contains('inhall'))$('tip').classList.remove('on')});
+const go=a=>`<a class="go" href="${esc(a[1])}"><span>${esc(a[0])}</span>${TO}</a>`;
+function fit(t){ /* the largest size at which the wall text fits its place */
+  const h=t.querySelector('h2'),W=t.clientWidth,H=t.clientHeight;const f0=t.classList.contains('band')?Math.min(52,H*.78):Math.min(M.view.wide?60:34,Math.max(24,W*.19));let f;const set=()=>h.style.setProperty('--f',f+'px'),band=t.classList.contains('band'),slim=()=>band?t.scrollWidth>W+1:h.scrollWidth>h.clientWidth+1,over=()=>t.scrollHeight>H+1;
+  const size=()=>{f=f0;set();while(f>(band?30:17)&&(over()||slim())){f-=1;set()}while(!band&&f>13&&slim()){f-=.5;set()}};
+  size();if(over()||band&&slim()){t.classList.add('sm');size()} /* smaller words before fewer words */
+  const wide=()=>[...t.querySelectorAll('.nb')].some(x=>x.getBoundingClientRect().right>t.getBoundingClientRect().right+.5);if(!band&&wide()){t.classList.add('slim');if(wide())t.classList.add('wrap')} /* words that should stay together may be a little too long for a phone */
+  if(over()||band&&slim()){const p=t.querySelectorAll('p,ul');for(let i=p.length-1;i>=0&&(over()||band&&slim());i--)p[i].remove()}
+}
+function plate(w){ /* the line on the floor: where you are, or the work you point at */
+  const h=$('here'),b=h.firstChild,s=h.lastChild,q=M.stops[M.at],way=(i,n)=>{const w=Math.max(6,96/n);h.style.setProperty('--w',w+'px');h.style.setProperty('--x',(n>1?(96-w)*i/(n-1):0)+'px');h.classList.toggle('one',n<2)};
+  if(M.open){const l=w0(M.open),i=l.indexOf(M.open);b.textContent=M.open.room===IN?M.ROOM[IN]:M.open.wall.name;s.textContent=M.webgl?'back to the wall':'back to all works';way(i,l.length);h.setAttribute('aria-label',`${b.textContent}, work ${i+1} of ${l.length}, ${s.textContent}`);return}
+  if(!q||!q.page)return;const p=q.page,l=M.walls.filter(x=>x.room===p.wall.room),k=l.indexOf(p.wall);way(k,l.length);h.setAttribute('aria-label',`${p.wall.name}, ${M.ROOM[p.wall.room]}, wall ${k+1} of ${l.length}, open the map`);
+  if(w){b.textContent=w.t;s.innerHTML=w.o?'<i class="dot"></i>sold, held by '+esc(w.by):w.nm?'not minted yet':[w.s?many(w.s,'piece'):open1(w)?'available':'one-of-one',w.film?'click to play the film':w.d.slice(0,4)].filter(Boolean).join(', ')}
+  else{b.textContent=p.wall.name;s.textContent=p.wall.k||M.ROOM[p.wall.room]===p.wall.name?kind(p.wall):M.ROOM[p.wall.room]}
+}
+$('hang').addEventListener('pointerover',e=>{const k=e.target.closest('.wk');plate(k&&e.pointerType==='mouse'?M.by.get(+k.dataset.n):null)});
+$('hang').addEventListener('pointerleave',()=>plate());
+$('hang').addEventListener('focusin',e=>{const k=e.target.closest('.wk');if(k&&k.matches(':focus-visible'))plate(M.by.get(+k.dataset.n))});
+M.on.stop=stand;
+
+/* ---------- from wall to wall: arrows, scroll, swipe. always a fade, never a flight ---------- */
+let lock=0;
+const hop=d=>{if(performance.now()<lock)return;lock=performance.now()+650;if(M.open)step(d);else M.step(d)};
+$('prev').onclick=()=>{lock=0;hop(-1)};$('next').onclick=()=>{lock=0;hop(1)};$('here').onclick=()=>M.open?leave():openSheet('map');
+$('name').onclick=()=>{if(M.open)leave();M.goHall(IN)};
+/* one push of the wheel or the trackpad is one wall; its long tail is not another. times are those of the push itself, however busy the page is */
+let sum=0,last=-1e4,low=0,went=-1e4,spent=false;
+addEventListener('wheel',e=>{
+  if(sheet||!M.ready||M.open||e.ctrlKey)return;const v0=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX,v=e.deltaMode?v0*32:v0,t=e.timeStamp,a=Math.abs(v);
+  if(t-last>170){sum=0;spent=false}last=t;
+  if(spent){low=Math.min(low,a);if(t-went>1000&&a>low*1.8+12){spent=false;sum=0}else return}
+  sum+=v;if(Math.abs(sum)<60||t-went<500)return;const d=sum>0?1:-1;sum=0;spent=true;low=a;went=t;lock=0;hop(d)},{passive:true});
+let t0=null;
+addEventListener('touchstart',e=>{M.wake();t0=e.touches.length===1&&!sheet?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchend',e=>{if(!t0||sheet)return;const c=e.changedTouches[0],x=c.clientX-t0[0],y=c.clientY-t0[1];t0=null;if(Math.abs(x)>48&&Math.abs(x)>Math.abs(y)*1.4)hop(x<0?1:-1);else if(!M.open&&Math.abs(y)>70&&Math.abs(y)>Math.abs(x)*1.6)hop(y<0?1:-1)},{passive:true});
+addEventListener('pointerdown',()=>M.wake(),{passive:true});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(M.open)leave();else if(sheet)closeSheet();return}
+  if(sheet&&!B.classList.contains('noroom')||e.target.closest('input,video')||e.altKey||e.ctrlKey||e.metaKey)return;
+  const d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||(M.open&&/Up|Down/.test(e.key)))return;e.preventDefault();hop(d)});
+let over=null;const tip=(p,x,y)=>{const t=$('tip');if(!p){over=null;t.classList.remove('on');return}if(p.wall!==over){over=p.wall;t.innerHTML=`<b>${esc(p.wall.name)}</b>${kind(p.wall)}${p.wall.years&&!p.wall.t?', '+p.wall.years:''}`}t.style.transform=`translate(${Math.min(x+18,innerWidth-t.offsetWidth-12)}px,${y+20}px)`;t.classList.add('on')};
+const inHall=e=>M.ready&&!sheet&&!M.open&&!e.target.closest('button,a,input')?M.point(e.clientX,e.clientY):null;
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=B.classList.contains('inhall')?inHall(e):null;document.documentElement.style.cursor=p?'pointer':'';if(p||B.classList.contains('inhall'))tip(p,e.clientX,e.clientY)},{passive:true});
+addEventListener('click',e=>{const p=inHall(e);if(p){tip(null);document.documentElement.style.cursor='';M.goWall(p.wall)}});
+const pz=$('pause'),pl=()=>{pz.classList.toggle('held',M.paused);pz.setAttribute('aria-label',M.paused?'Let the works move':'Hold every work still')};let fresh;
+pz.onclick=()=>{M.pause(!M.paused);clearTimeout(fresh);pz.classList.toggle('fresh',!M.paused);fresh=setTimeout(()=>pz.classList.remove('fresh'),2200)};M.on.pause=()=>{pl();if(cur&&B.classList.contains('open'))picture(cur)};
+
+/* ---------- sheets ---------- */
+let sheet=null,back=null;const made={};
+function openSheet(id){if(sheet)$(sheet).hidden=true;else back=document.activeElement;sheet=id;if(!made[id]){made[id]=true;({map:drawMap,catalogue:drawSets,about:drawAbout})[id]()}else if(id==='map')drawMap();$(id).hidden=false;B.classList.add('over');M.cover(true);watch(id==='catalogue');const f=$(id).querySelector('[data-close]');if(f&&f.offsetParent)f.focus({preventScroll:true})}
+function closeSheet(){if(!sheet||B.classList.contains('noroom'))return;$(sheet).hidden=true;sheet=null;B.classList.remove('over');M.cover(false);watch(false);if(back&&back.isConnected)back.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let o;if(o=q('[data-sheet]'))openSheet(o.dataset.sheet);else if(q('[data-close]'))closeSheet();else if(o=q('[data-wall]')){closeSheet();if(M.open)leave();M.goWall(M.walls[+o.dataset.wall])}else if(o=q('[data-room]')){const R=o.dataset.room;if(M.stops[M.at].hall===R)M.go(M.at+1);else M.goHall(R)}else if(o=q('[data-work]'))choose(o.dataset.work)});
+
+/* ---------- opening a work: its address is the hash, so a work can be shared ---------- */
+const find=s=>M.works.find(w=>w.slug===s||'w'+w.n===s);let cur=null;
+const w0=w=>w.room===IN?M.works.filter(x=>x.room===IN):w.wall.list; /* the works before and after an opened one: those of its wall, or of the whole first room */
+function noHash(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}
+function choose(slug){if(location.hash.slice(1)!==slug)location.hash=slug;route()}
+function leave(){noHash();route()}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)),w=find(h),was=B.classList.contains('open');
+  if(!w){if(was){B.classList.remove('open');empty();cur=null;const el=M.webgl&&$('hang').querySelector(`.sta:not(.gone) .wk[data-n="${M.open&&M.open.n}"]`);M.clear(null,false);if(!M.webgl)M.open=null;plate();if(el)el.focus({preventScroll:true})}const g=h&&M.walls.find(x=>x.id===h);if(g&&M.ready){noHash();closeSheet();M.goWall(g)}return}
+  if(cur===w&&was)return;if(M.webgl)closeSheet();
+  if(M.webgl){if(!was)M.clear(w,true);else{M.open=w;const i=M.stops.findIndex(s=>s.page===M.pageOf(w));if(i>=0&&i!==M.at){M.at=i;stand(M.stops[i])}}}else M.open=w;
+  card(w);B.classList.add('open');plate();if(!was)$('say').focus({preventScroll:true});
+}
+addEventListener('hashchange',route);
+/* someone about to enter a room: its pictures can come */
+for(const k of ['pointerover','focusin'])document.addEventListener(k,e=>{const r=e.target.closest&&e.target.closest('[data-room]');if(r&&M.ready)M.warm(r.dataset.room)});
+function card(w){
+  cur=w;$('cset').textContent=[M.ROOM[w.room],M.COL[w.g][0]].filter((x,i,a)=>a.indexOf(x)===i&&(!i||x!==w.t)).join(', ');$('ti').textContent=w.t;$('cwith').textContent=w.wi||'';$('cwith').hidden=!w.wi;$('cwords').textContent=w.x||'';$('cwords').hidden=!w.x;
+  const f=[['minted',w.nm?'not yet':esc(day(w.d)||'date not shown on OpenSea')]];
+  if(w.s)f.push(['edition',many(w.s,'piece')]);else if(w.nm)f.push(['edition','1/1']);else{f.push(['edition','1/1']);if(w.by)f.push([w.o?'<i class="dot"></i>sold':'held by',(w.o?'held by ':'')+esc(w.by)])}
+  const pr=(w.pr||[]).map(([a,b])=>[a,`<strong>${esc(b)}</strong>`]);$('ccost').innerHTML=pr.map(x=>`<span class="nb">${x.join(' ')}</span>`).join(', '); /* the price: only here, never on the wall. on a phone it stands above the button */
+  if(w.nm)f.push(['the mint',`gives one of the ${w.wall.nm} left, at random`]);
+  if(M.LIVE[w.g])f.push(['medium','interactive, this is its preview']);
+  if(w.film)f.push(['film','with sound'+(w.film.flash?', flashes quickly':'')]);
+  $('cfacts').innerHTML=pr.map(([a,b])=>`<dt class="pr">${a}</dt><dd class="pr">${b}</dd>`).join('')+f.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('cact').parentNode.classList.toggle('buy',!!w.buy);$('cact').innerHTML=(w.buy?go(w.buy):'')+w.doors.map(d=>`<a class="lnk" href="${esc(d[1])}"><span>${esc(d[0])}</span>${TO}</a>`).join('')+(w.a?`<button class="lnk" id="snd" type="button"><span></span><span class="eq" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></button>`:'');ear();
+  B.classList.toggle('still0',!w.m||!!w.film);$('say').scrollTop=$('work').scrollTop=0;picture(w);place();
+}
+function picture(w){ /* a film, a moving picture or a still one */
+  const p=$('pic'),alt=esc(w.t);
+  if(w.film){const o=p.querySelector('[controls]');if(!o||o.dataset.n!=w.n){empty();p.innerHTML=`<video data-n="${w.n}" src="${w.film.video}" poster="${w.film.poster}" controls loop playsinline aria-label="Film of ${alt}"></video>`;const v=p.firstChild,q=!M.paused&&v.play();if(q)q.catch(()=>{if(v.isConnected){v.muted=true;v.play().catch(()=>{})}})}return} /* whoever holds the works still starts it by hand */
+  if(!w.m){empty();p.innerHTML=`<img src="i/${w.n}.webp" alt="${alt}">`;return}
+  let v=p.querySelector('video');if(v&&v.dataset.n==w.n){M.paused?v.pause():play(v);return}
+  /* first the picture cut from its wall, then its own loop over it */
+  empty();const c=document.createElement('canvas');c.setAttribute('role','img');c.setAttribute('aria-label',w.t);p.append(c);cut(w,c,800);
+  v=document.createElement('video');v.dataset.n=w.n;v.muted=!(w.a&&loud);v.loop=v.playsInline=true;v.preload='auto';v.setAttribute('aria-hidden','true');v.style.opacity=0;v.onloadeddata=()=>{v.style.opacity=1};
+  if(w.c){const [id,x,y,ww,h]=w.at,a=M.atlas[id];Object.assign(v.style,{left:-x/ww*100+'%',top:-y/h*100+'%',width:a.w/ww*100+'%',height:a.h/h*100+'%',objectFit:'fill'});v.src=`a/${id}.mp4`}else v.src=`g/${w.n}.mp4`;p.append(v);if(!M.paused)play(v);
+}
+const empty=()=>{for(const v of $('pic').querySelectorAll('video')){v.onloadeddata=null;v.pause();v.removeAttribute('src');v.load()}$('pic').replaceChildren()};
+const play=v=>{const q=v.play();if(q)q.catch(()=>{if(v.isConnected&&!v.muted){v.muted=true;loud=false;ear();v.play().catch(()=>{})}})};
+/* five works have sound. it is off until someone asks for it, and then stays on from one to the next */
+let loud=false;const ear=()=>{const b=$('snd');if(b){b.setAttribute('aria-pressed',loud);b.firstChild.textContent=loud?'turn the sound off':'turn the sound on'}};
+$('cact').addEventListener('click',e=>{if(!e.target.closest('#snd'))return;loud=!loud;ear();const v=$('pic').querySelector('video');if(v){v.muted=!loud;if(loud&&M.paused)M.pause(false);else if(!M.paused)play(v)}});
+addEventListener('pointerdown',()=>{const v=cur&&!cur.film&&$('pic').querySelector('video');if(v&&v.paused&&!M.paused)play(v)},{passive:true});
+/* the wall pictures: every work, cut out of the picture of its wall */
+const sheets=new Map();
+const sheetOf=id=>{let s=sheets.get(id);if(!s){s=new Image();s.decoding='async';s.src=M.atlas[id].src||`a/${id}.webp`;sheets.set(id,s)}return s};
+function cut(w,c,most){const [id,x,y,ww,h]=w.at,s=sheetOf(id),k=Math.min(1,most/Math.max(ww,h));c.width=Math.max(2,Math.round(ww*k));c.height=Math.max(2,Math.round(h*k));const go=()=>{if(!c.dataset.live)c.getContext('2d').drawImage(s,x,y,ww,h,0,0,c.width,c.height)};if(s.complete&&s.naturalWidth)go();else s.addEventListener('load',go,{once:true})}
+function place(){ /* the frame, as large as the wall allows, and the words beside it */
+  if(!cur)return;const W=innerWidth,H=innerHeight,tall=W/H<1.08||W<860,V=M.view;B.classList.toggle('tall',tall);
+  const f=$('fr').style,s=$('say').style,r=cur.film?cur.film.r:cur.w/cur.h,b=tall?Math.round(Math.min(W*.045,26)):Math.round(Math.max(20,Math.min(34,H*.034))),pad=parseFloat(getComputedStyle($('bar')).paddingLeft),most=Math.min(cur.film?1440:Math.max(cur.w,cur.h)*1.5,1500);
+  const top=V?V.top:80,low=V?V.floor-Math.max(22,V.v0*V.s*.7):H-150,text=Math.min(430,Math.max(300,W*.27)),gap=Math.max(34,W*.045),box=tall?[W-2*pad-2*b,H*.60]:[W-2*pad-text-gap-2*b,low-top-2*b];
+  let w=Math.min(box[0],box[1]*r,r>=1?most:most*r),h=w/r;f.setProperty('--b',b+'px');f.width=w+2*b+'px';f.height=h+2*b+'px';
+  if(tall){f.left=f.top='';f.margin=`${W<620?64:78}px auto 26px`;s.cssText=''}
+  else{const free=W-2*pad-text-gap-(w+2*b),x=pad+free/2;f.margin='0';f.left=x+'px';f.top=top+(low-top-h-2*b)/2+'px';s.left=x+w+2*b+gap+'px';s.width=text+'px';s.top=top+'px';s.height=low-top+'px'}
+  more();
+}
+const more=()=>{const s=$('say');s.classList.toggle('more',!B.classList.contains('tall')&&s.scrollTop+s.clientHeight<s.scrollHeight-6)};$('say').addEventListener('scroll',more,{passive:true});
+addEventListener('resize',()=>place());
+const step=d=>{const w=cur;if(!w)return;const l=w0(w);choose(l[(l.indexOf(w)+d+l.length)%l.length].slug)};
+$('shut').onclick=leave;
+
+/* ---------- catalogue: every work, and here too the moving ones move ---------- */
+let show='all';const KINDS=[['all','all'],['open','for sale'],['one','one-of-ones'],['ed','editions'],['sold','sold']];
+function drawSets(){$('chips').innerHTML=KINDS.map(([v,l])=>`<button type="button" data-kind="${v}" aria-pressed="${v===show}"><span>${l}</span></button>`).join('');fillSets()}
+function fillSets(){
+  const q=$('find').value.trim().toLowerCase(),sets=[];for(const w of M.walls)for(const x of w.list){let s=sets.find(k=>k.g===x.g);if(!s)sets.push(s={g:x.g,l:[]});if(s.wall===undefined||w.room!==IN&&w.g===x.g)s.wall=M.walls.indexOf(w);s.l.push(x)}
+  /* a collection is listed whole, with those of its works that hang in the first room */
+  const place=s=>s.l.some(w=>w.room===IN)?-1:s.wall;sets.sort((a,b)=>place(a)-place(b));for(const s of sets)if(s.l.some(w=>w.room===IN))s.l.sort((a,b)=>s.g==='anz'?b.n-a.n:a.n-b.n);
+  const html=sets.map(s=>{const c=M.COL[s.g],l=s.l.filter(w=>(show==='all'||(show==='open'?w.pr:show==='ed'?w.s:show==='one'?!w.s:w.o))&&(!q||(w.t+' '+(w.by||'')+' '+c[0]+' '+(w.wi||'')).toLowerCase().includes(q)));if(!l.length)return'';const ys=l.map(w=>w.d.slice(0,4)).filter(Boolean).sort(),y=ys.length?(ys[0]===ys[ys.length-1]?ys[0]:ys[0]+' to '+ys[ys.length-1]):'';
+    const lie=s.l.filter(w=>w.r>1.3).length/s.l.length,r=lie>.6?1.6:lie<.12?.8:1;return `<section class="set"><div><h3>${esc(c[0])}</h3><span class="soft">${many(l.length,s.l[0].s?'edition':'one-of-one')}${y?', '+y:''}</span>${M.webgl?`<button class="lnk" type="button" data-wall="${s.wall}"><span>see the wall</span>${TO}</button>`:''}</div><div class="pics" style="--min:${r>1.3?210:r<.9?140:165}px">${l.map(w=>pic(w,r)).join('')}</div></section>`}).join('');
+  $('sets').innerHTML=html||`<p class="none">Nothing here by that name. Try a shorter word.</p>`;watch(sheet==='catalogue');
+}
+function pic(w,r){return `<button class="pic" type="button" data-work="${w.slug}" data-n="${w.n}"><i style="--r:${r}"><canvas width="2" height="2"></canvas></i><b>${esc(w.t)}</b><span>${w.o?'<i class="dot" style="display:inline-block;width:8px;aspect-ratio:1;background:var(--red);box-shadow:none"></i>sold, ':''}${w.nm?'not minted yet':w.s?many(w.s,'piece'):open1(w)?'available':'held by '+esc(w.by)}${w.d?'<br>'+day(w.d):''}</span></button>`}
+$('chips').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;show=b.dataset.kind;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);fillSets()};
+let typing;$('find').oninput=()=>{clearTimeout(typing);typing=setTimeout(fillSets,140)};
+/* the pictures on screen are drawn from the wall videos, one video for many works */
+let eye=null,beat=0;const seen=new Set(),tapes=new Map();
+function tape(id){let v=tapes.get(id);if(!v){v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=`a/${id}.mp4`;tapes.set(id,v)}if(v.paused&&!M.paused){const p=v.play();if(p)p.catch(()=>{})}return v}
+function watch(on){
+  if(eye)eye.disconnect();eye=null;seen.clear();cancelAnimationFrame(beat);if(!on){for(const v of tapes.values()){v.pause();v.removeAttribute('src');v.load()}tapes.clear();return}
+  eye=new IntersectionObserver(l=>{for(const e of l){const p=e.target;if(!e.isIntersecting){seen.delete(p);continue}seen.add(p);if(!p.dataset.cut){p.dataset.cut=1;const i=p.querySelector('i');cut(M.by.get(+p.dataset.n),p.querySelector('canvas'),(Math.max(i.clientWidth,i.clientHeight)-14)*Math.min(2,devicePixelRatio||1))}}},{root:$('catalogue'),rootMargin:'240px'});$('sets').querySelectorAll('.pic').forEach(p=>eye.observe(p));let was=0;
+  const roll=now=>{beat=requestAnimationFrame(roll);if(now-was<32)return;was=now;const used=new Set();
+    for(const p of seen){const w=M.by.get(+p.dataset.n);if(!w.m||!w.at||!M.atlas[w.at[0]].mp4)continue;const [id,x,y,ww,h]=w.at,v=tape(id);used.add(id);if(M.paused||v.readyState<2)continue;const c=p.querySelector('canvas');c.dataset.live=1;c.getContext('2d').drawImage(v,x,y,ww,h,0,0,c.width,c.height)}
+    for(const [id,v] of tapes)if(!used.has(id)||M.paused){if(!v.paused)v.pause()}};beat=requestAnimationFrame(roll);
+}
+
+/* ---------- map ---------- */
+function drawMap(){
+  /* the halls are long rooms, the first wall of each at the left. they lie in rows, as many beside each other as the longest one allows */
+  const P=M.plan(),L=Math.max(...P.map(h=>h.len));let x=0,y=0,row=0,svg='',W=L+2;const at=M.stops[M.at].page,pen=document.createElement('canvas').getContext('2d');pen.font='500 21px '+getComputedStyle(document.documentElement).getPropertyValue('--serif');
+  for(const h of P){h.wide=Math.max(h.len,pen.measureText(M.ROOM[h.R]).width/10); /* a short hall still keeps room for its name */const w=2*h.hx,q=(a,b)=>(a+x).toFixed(2)+' '+b.toFixed(2);if(x&&x+h.wide>L+2){x=0;y+=row+8;row=0}row=Math.max(row,w);svg+=`<text x="${x.toFixed(2)}" y="${(y-1.6).toFixed(2)}">${M.ROOM[h.R]}</text><path d="M${q(h.len,y)}L${q(0,y)}L${q(0,y+w)}L${q(h.len,y+w)}" fill="#f7f6f3" stroke="rgba(36,33,30,.28)" stroke-width=".22"/>`;
+    for(const p of h.pages){const i=M.walls.indexOf(p.wall),l=p.w/2,d=!p.side?`M${q(0,y+h.hx-l)}L${q(0,y+h.hx+l)}`:p.x<0?`M${q(p.z-l,y+w)}L${q(p.z+l,y+w)}`:`M${q(p.z-l,y)}L${q(p.z+l,y)}`;svg+=`<path class="seg${at===p?' at':''}" data-i="${i}" data-wall="${i}" d="${d}" fill="none"><title>${esc(p.wall.name)}</title></path>`}
+    x+=h.wide+5}
+  y+=row+7;
+  const list=M.order.map(r=>{const l=M.walls.map((w,i)=>[w,i]).filter(([w])=>w.room===r);return `<section>${l.length>1?`<h3>${M.ROOM[r]}</h3>`:''}${l.map(([w,i])=>`<button class="line" type="button" data-wall="${i}" data-i="${i}"><b>${esc(w.name)}</b><span>${w.nm?`<span><i class="dot ring"></i>${w.nm} to mint</span>`:''}${w.sold&&!w.ed?`<span class="q"><i class="dot"></i>${w.n===1?'sold':w.sold===w.n?'all sold':w.sold+' sold'}</span>`:''}<span class="c">${w.year?w.year.n+' sold':many(w.n,'work')}</span></span></button>`).join('')}</section>`}).join('');
+  $('plan').innerHTML=`<svg viewBox="-1 -5 ${W.toFixed(1)} ${(y).toFixed(1)}" role="img" aria-label="Floor plan of the museum">${svg}</svg><div>${list}</div>`;
+  $('plan').onpointerover=e=>{const i=e.target.closest('[data-i]')?.dataset.i;$('plan').querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('hot',x.dataset.i===i))};
+}
+
+/* ---------- about ---------- */
+function drawAbout(){
+  const row=a=>a.map(x=>`<a class="line" href="${esc(x[2])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></a>`).join(''),n=r=>M.works.filter(w=>w.room===r).length;
+  $('words').innerHTML=`<div><section><h3>Artist Statement</h3>${STATEMENT.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="sig">anzomez</p></section>
+  <section><h3>the rooms</h3><p>the first room holds ${n(IN)} one-of-ones that are still available. after it come our forever only lasted in dreams, the series, the collections, the ${n('E')} editions, and a wall that adds up the year 2026. everything else hangs in the archive, ${n('Z')} one-of-ones. the arrows do not lead there: it opens from the map or the catalogue. dies irae, clown show and age of decentralization are interactive, and what hangs here is their preview.</p><p><i class="dot"></i>a red dot means the one-of-one is sold, <i class="dot ring" style="margin:0 6px 0 2px"></i>a ring that it is not minted yet. titles, mint dates and holders are as OpenSea and Transient showed them on 30 December 2026.</p><p>open a work that is still for sale on a platform to see its price: the starting bid, the reserve or the price that Transient, Manifold and Ninfa showed on that same day. their own pages have the last word. the total volume of a collection is OpenSea’s figure, or the sum of its sales on Transient.</p><p>most works move, and some of them flash quickly. pause, at the top, holds every one of them still.</p><p class="sig">thank you for feeling, anz</p></section></div>
+  <div><section id="commissions"><h3>commissions are open</h3><p>one video artwork, made for you. $2,000 per piece, paid before the work begins.</p><p style="margin-top:18px">${go(['ask anz on X','https://x.com/anzomez'])}</p></section>
+  <section><h3>find anz</h3>${row(LINKS)}</section><section id="elsewhere"><h3>elsewhere</h3>${row(ELSE)}</section></div>`;
+}
+
+/* ---------- pixels. under the pointer squares of one fixed grid light up. as they age they shrink and break into dust: the further back in the trail, the smaller and the more scattered.
+   off for a finger, when the works are paused, and for whoever asks for less motion ---------- */
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),RED=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#c8281c';
+{
+  const c=$('px'),k=c.getContext('2d'),LIFE=1500,lit=new Map();let D=1,N=6,Q=5,run=0,at=null,x0=null,y0=0,last=0,box=null;
+  const size=()=>{D=Math.min(2,devicePixelRatio||1);c.width=Math.round(innerWidth*D);c.height=Math.round(innerHeight*D);N=Math.round(6*D);Q=N-Math.max(1,Math.round(D));lit.clear();at=x0=box=null};
+  const wake=()=>{if(!run)run=requestAnimationFrame(draw)};
+  /* the grains of one square: where they fly to, how large they are and when they come loose */
+  const grains=()=>Array.from({length:5},()=>{const a=Math.random()*6.2832,r=Math.pow(Math.random(),.7);return{x:Math.cos(a)*r,y:Math.sin(a)*r,s:.9+Math.random()*1.7,w:.12+Math.random()*.34,e:.62+Math.random()*.38}});
+  const dab=(x,y,s,o)=>{k.globalAlpha=o;s=Math.max(1,Math.round(s));k.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s)};
+  function draw(now){
+    run=0;let more=false,l=1e9,t=1e9,r=-1,b=-1;if(box)k.clearRect(...box);k.fillStyle=RED;
+    for(const [id,q] of lit){
+      const a=q===at?0:(now-q.t)/q.life;if(a<0){more=true;continue}if(a>=1){lit.delete(id);continue}if(q!==at)more=true;
+      const x=(q.i+.5)*N,y=(q.j+.5)*N,R=q.far*D;l=Math.min(l,x-R-N);r=Math.max(r,x+R+N);t=Math.min(t,y-R-N);b=Math.max(b,y+R*1.4+N);
+      if(a<.52){const z=Math.max(0,1-Math.max(0,a-.05)/.47);dab(x-(N-Q)/2,y-(N-Q)/2,Q*(.25+.75*z),Math.min(1,.25+z))} /* the square itself */
+      for(const g of q.g){const p=(a-g.w)/(g.e-g.w);if(p<=0||p>=1)continue;const f=1-Math.pow(1-p,2.2);dab(x+g.x*R*f,y+g.y*R*f+R*.32*p*p,g.s*D*(1.25-.75*p),Math.min(1,(1-p)*1.7)*.92)} /* its dust */
+    }
+    box=r<0?null:[Math.floor(l)-2,Math.floor(t)-2,Math.ceil(r-l)+4,Math.ceil(b-t)+4];k.globalAlpha=1;if(more)wake();
+  }
+  const light=(i,j,life,late,far)=>{const id=i+','+j,q=lit.get(id)||{i,j};q.t=performance.now()+(late||0);q.life=life||LIFE*(.8+Math.random()*.4);q.far=far||10+Math.random()*16;q.g=grains();lit.set(id,q);return q};
+  const off=()=>{if(at){at.t=performance.now();at=null;wake()}x0=null};
+  const pass=(x,y)=>{x*=D;y*=D;const now=performance.now();if(x0===null||now-last>350&&Math.hypot(x-x0,y-y0)>160*D){x0=x;y0=y}last=now;const n=Math.max(1,Math.ceil(Math.hypot(x-x0,y-y0)/(N*.34)));for(let s=1;s<=n;s++){const i=Math.floor((x0+(x-x0)*s/n)/N),j=Math.floor((y0+(y-y0)*s/n)/N);if(at&&at.i===i&&at.j===j)continue;if(at)at.t=now;at=light(i,j)}x0=x;y0=y;wake()};
+  /* a press: a few more squares around it, and their dust */
+  const press=(x,y)=>{const i=Math.floor(x*D/N),j=Math.floor(y*D/N);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const d=Math.hypot(a,b);if(!d||d>2.3||Math.random()<[0,.12,.36][Math.round(d)])continue;const q=light(i+a,j+b,520+Math.random()*520,d*34,12+Math.random()*16);if(q===at)at=null}wake()};
+  const quiet=()=>calm.matches||M.paused,hit=e=>e.target.closest&&(e.target.closest('button,a,input,.seg')||inHall(e));
+  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(quiet())return off();const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of l.length?l:[e])pass(q.clientX,q.clientY)},{passive:true});
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&!quiet()&&hit(e))press(e.clientX,e.clientY)},{passive:true,capture:true});
+  addEventListener('click',e=>{if(e.pointerType==='touch'&&!quiet()&&hit(e))press(e.clientX,e.clientY)},{passive:true,capture:true});
+  document.documentElement.addEventListener('pointerleave',off);addEventListener('blur',off);pz.addEventListener('click',()=>{if(quiet())off()});addEventListener('resize',size);size();
+}
+/* a dark button fills with the same squares from the left, and empties the same way */
+{
+  const all=new WeakMap();
+  const paint=f=>{f.run=requestAnimationFrame(t=>{const k=f.c.getContext('2d'),to=+f.on;let more=false;k.clearRect(0,0,f.c.width,f.c.height);k.fillStyle=RED;
+    for(const q of f.q){const p=Math.min(1,Math.max(0,(t-q.t)/130));q.v=q.a+(to-q.a)*p;if(p<1)more=true;if(q.v>.02){const s=Math.max(1,Math.round(f.n*q.v)),o=(f.n-s)>>1;k.fillRect(q.x+o,q.y+o,s,s)}}
+    if(more)paint(f);else f.run=0})};
+  const fill=(b,on)=>{
+    if(calm.matches)return;let f=all.get(b);if(!f){if(!on)return;const c=document.createElement('canvas');c.setAttribute('aria-hidden','true');b.prepend(c);all.set(b,f={c,on:false,q:[],run:0})}if(f.on===on)return;f.on=on;
+    const D=Math.min(2,devicePixelRatio||1),w=Math.round(b.clientWidth*D),h=Math.round(b.clientHeight*D),now=performance.now();
+    if(f.c.width!==w||f.c.height!==h){f.c.width=w;f.c.height=h;f.n=Math.max(3,Math.ceil(h/8));f.q=[];for(let x=0;x<w;x+=f.n)for(let y=0;y<h;y+=f.n)f.q.push({x,y,v:0,r:Math.random()})}
+    for(const q of f.q){q.a=q.v;q.t=now+q.x/w*260+q.r*150}if(!f.run)paint(f);
+  };
+  const dark=e=>{const h=e.target.closest&&e.target.closest('a.go,.line');return h&&[h,h.matches('.go')?h:h.querySelector('.go')]};
+  document.addEventListener('pointerover',e=>{const d=dark(e);if(d&&d[1])fill(d[1],true)});
+  document.addEventListener('pointerout',e=>{const d=dark(e);if(d&&d[1]&&!d[0].contains(e.relatedTarget))fill(d[1],false)});
+  document.addEventListener('focusin',e=>{const d=dark(e);if(d&&d[1]&&d[0].matches(':focus-visible'))fill(d[1],true)});
+  document.addEventListener('focusout',e=>{const d=dark(e);if(d&&d[1]&&!d[0].matches(':hover'))fill(d[1],false)});
+}
+/* the museum has one name with two halves. it says the first; under the pointer its letters break into pixels and come back as the second. a finger has no pointer: there it turns by itself */
+function turn(h,host){
+  const [a,b]=h.children,c=document.createElement('canvas'),k=c.getContext('2d');let on=false,run=0,q=[],A,B,n=8;h.append(c);
+  const prep=()=>{ /* both halves as pictures, where the page writes them */
+    const s=getComputedStyle(h),D=Math.min(2,devicePixelRatio||1),f=parseFloat(s.fontSize),p=Math.ceil(f*.3),w=Math.ceil(Math.max(a.offsetWidth,b.offsetWidth))+2*p,t=h.offsetHeight+2*p;n=Math.max(2,Math.round(f/15*D));
+    Object.assign(c.style,{left:-p+'px',top:-p+'px',width:w+'px',height:t+'px'});const W=c.width=Math.round(w*D),H=c.height=Math.round(t*D);
+    const word=e=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});x.font=`${s.fontWeight} ${f*D}px ${s.fontFamily}`;if('letterSpacing' in x)x.letterSpacing=(parseFloat(s.letterSpacing)||0)*D+'px';x.fillStyle=s.color;const m=x.measureText('x'),u=m.fontBoundingBoxAscent;x.fillText(e.textContent,p*D,p*D+(e.offsetHeight*D-u-m.fontBoundingBoxDescent)/2+u);return [o,x.getImageData(0,0,W,H).data]};
+    A=word(a);B=word(b);q=[];const ink=(d,x,y)=>{for(let j=y;j<Math.min(H,y+n);j+=2)for(let i=x;i<Math.min(W,x+n);i+=2)if(d[(j*W+i)*4+3]>40)return true;return false};
+    for(let y=0;y<H;y+=n)for(let x=0;x<W;x+=n){const i=ink(A[1],x,y),j=ink(B[1],x,y);if(i||j)q.push({x,y,v:+on,r:Math.random()})}
+  };
+  const paint=()=>{run=requestAnimationFrame(t=>{let more=false;const to=+on;k.clearRect(0,0,c.width,c.height);k.fillStyle=RED;
+    for(const z of q){const p=Math.min(1,Math.max(0,(t-z.t)/130));z.v=z.a+(to-z.a)*p;if(p<1)more=true;k.drawImage(z.v<.5?A[0]:B[0],z.x,z.y,n,n,z.x,z.y,n,n);const g=Math.round(n*(1-Math.abs(2*z.v-1)));if(g>0){const o=(n-g)>>1;k.fillRect(z.x+o,z.y+o,g,g)}}
+    if(more)paint();else{run=0;h.classList.remove('mid')}})};
+  const go=to=>{if(to===on||getComputedStyle(b).position==='static')return;if(!run&&!calm.matches)prep();on=to;h.classList.toggle('on',on);if(calm.matches)return;const now=performance.now();for(const z of q){z.a=z.v;z.t=now+z.x/c.width*130+z.r*80}h.classList.add('mid');if(!run)paint()};
+  host.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')go(true)});host.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')go(false)});h.flip=()=>go(!on);
+}
+turn($('name').firstChild,$('name'));
+if(matchMedia('(hover: none)').matches)setInterval(()=>{const h=!M.open&&!sheet&&!M.paused&&!document.hidden&&$('hang').querySelector('.sta:not(.gone) h1 .turn');if(h)h.flip()},3600);
+/* the words at the top roll over, letter by letter */
+for(const b of document.querySelectorAll('#bar nav [data-sheet],#shut,[data-close]')){const t=b.textContent;if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',t.replace(' ✕',''));b.innerHTML=`<span class="roll" aria-hidden="true">${[...t].map((c,i)=>`<i style="--i:${i}" data-c="${c}">${c}</i>`).join('')}</span>`}
+
+/* ---------- without 3D the catalogue is the museum ---------- */
+function flat(){M.flat();B.classList.add('noroom');openSheet('catalogue')}
+
+(async()=>{
+  pl();
+  try{await M.load()}catch(e){$('wait').textContent='the doors are stuck. please reload.';return}
+  /* the wall texts are measured, so the letters have to be here first */
+  const letters=document.fonts?Promise.all(['300 90px','400 40px','500 20px'].map(f=>document.fonts.load(f+' "Cormorant Garamond"')).concat(document.fonts.load('400 13px "JetBrains Mono"'))).catch(()=>{}):0;
+  try{await M.start($('room'));await Promise.race([letters,new Promise(r=>setTimeout(r,3000))])}catch(e){console.warn(e);M.webgl=false;flat();route();return}
+  M.tags();B.classList.add('lit');stand(M.stops[M.at]);if(location.hash.length>1)route();
+})();
+}
+</script>
+</body>
+</html>
